@@ -8,9 +8,13 @@ import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { aboutSection, photos } from "@/data/about";
 import { tick } from "@/hooks/tick";
+import { useWheelSound } from "@/hooks/wheel-sound";
 
 /** Scroll distance between two prints; matches their `w-60` width. */
 const STEP = 240;
+
+/** Wheel clicks between two prints. */
+const NOTCHES = 6;
 
 /** One pegged print. It swings like a pendulum when the line moves. */
 function Print({ photo, index, x, velocity, onReach }: { photo: (typeof photos)[number]; index: number; x: MotionValue<number>; velocity: MotionValue<number>; onReach: (index: number) => void }) {
@@ -71,7 +75,15 @@ export function About() {
   const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
   const velocity = useVelocity(x);
   const [active, setActive] = useState(0);
-  useMotionValueEvent(scrollYProgress, "change", (p) => setActive(Math.round(p * (photos.length - 1))));
+  const sound = useWheelSound();
+  const notch = useRef(0);
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    setActive(Math.round(p * (photos.length - 1)));
+    const next = Math.round(p * (photos.length - 1) * NOTCHES);
+    if (next === notch.current) return;
+    notch.current = next;
+    sound.roll(next % NOTCHES === 0);
+  });
 
   const lenis = useLenis();
   const reach = (index: number) => {
@@ -98,7 +110,12 @@ export function About() {
             <div aria-hidden="true" className="mx-auto mt-6 h-1 w-40 overflow-hidden rounded-full bg-neutral-200">
               <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left bg-black" />
             </div>
-            <p className="mt-2 text-[12px] text-neutral-500 tabular-nums">{active + 1} of {photos.length}</p>
+            <div className="mt-2 flex items-center justify-center gap-3">
+              <p className="text-xs text-neutral-500 tabular-nums">{active + 1} of {photos.length}</p>
+              <Button variant="pill" aria-pressed={sound.on} onClick={sound.toggle}>
+                {sound.on ? "🔊 Sound on" : "🔈 Turn sound on"}
+              </Button>
+            </div>
           </div>
         </div>
       </section>

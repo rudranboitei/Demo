@@ -15,11 +15,11 @@ export default function Home() {
         <Hero />
         <Chapter line="I’m from Odisha @pin and I build in Bangalore. Start with the work @layers" />
         <Projects />
-        <Chapter line="Now meet the person behind it @heart" />
+        <Chapter flip line="Now meet the person behind it @heart" />
         <About />
         <Chapter line="Three years at Typof @briefcase then out on my own @code" />
         <Experience />
-        <Chapter line="Away from the screen, there’s a shelf @overview" />
+        <Chapter flip line="Away from the screen, there’s a shelf @overview" />
         <Bookshelf />
         <Chapter line="The next chapter could be one we build together @mail" />
         <Hire />
