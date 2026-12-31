@@ -1,4 +1,4 @@
-# Hero, Projects, Bookshelf, Good words, Hire me and Footer
+# Hero, About, Experience, Projects, Bookshelf, Good words, Hire me and Footer
 
 Next.js 16 · Base UI · Tailwind CSS v4 · Motion
 
@@ -10,6 +10,8 @@ npm run dev
 | Where | What |
 | --- | --- |
 | `src/data/hero.ts` | Hero text, links, resume rows, popup content |
+| `src/data/about.ts` | About passport pages: tabs, seals, titles, notes |
+| `src/data/footer.ts` | Footer contact, projects, socials and cat coats |
 | `src/data/books.ts` | Books: titles, notes, covers, colours, sizes |
 | `src/data/testimonials.ts` | The three testimonial cards (placeholders) |
 | `src/data/hire.ts` | Voice clip settings |

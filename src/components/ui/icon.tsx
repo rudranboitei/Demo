@@ -1,6 +1,8 @@
 import { cn } from "./cn";
 
 const icons = {
+  pin: { shape: <path d="M12 22s-7-6.200-7-12a7 7 0 0 1 14 0c0 5.800-7 12-7 12z" />, line: "M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" },
+  cap: { shape: <path d="M12 4l10 5-10 5L2 9z" />, line: "M6 12v4c3 3 9 3 12 0v-4M22 9v5" },
   overview: { shape: <><rect x="3" y="3" width="8" height="8" rx="2.5" /><rect x="13" y="13" width="8" height="8" rx="2.5" /></>, line: "M13 5.5h7M13 9h5M4 15.5h7M4 19h5" },
   done: { shape: <rect x="3" y="3" width="18" height="18" rx="6" />, line: "M8 12.5l3 3 5.5-6.5" },
   layers: { shape: <path d="M12 3l9 5-9 5-9-5z" />, line: "M3 13l9 5 9-5" },
