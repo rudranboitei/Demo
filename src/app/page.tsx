@@ -1,3 +1,4 @@
+import { ScrollWheel } from "@/components/ui/scroll-wheel";
 import { About } from "@/components/about/about";
 import { Experience } from "@/components/experience/experience";
 import { Hero } from "@/components/hero/hero";
@@ -12,12 +13,13 @@ export default function Home() {
     <>
       <main>
         <Hero />
+        <Projects />
         <About />
         <Experience />
-        <Projects />
         <Bookshelf />
         <Testimonials />
         <Hire />
+        <ScrollWheel />
       </main>
       <Footer />
     </>

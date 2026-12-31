@@ -2,27 +2,32 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, type MotionValue } from "motion/react";
+import { MotionConfig, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, type MotionValue } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { aboutSection, photos } from "@/data/about";
 import { tick } from "@/hooks/tick";
 
+/** Scroll distance between two prints; matches their `w-60` width. */
+const STEP = 240;
+
 /** One pegged print. It swings like a pendulum when the line moves. */
-function Print({ photo, index, velocity }: { photo: (typeof photos)[number]; index: number; velocity: MotionValue<number> }) {
+function Print({ photo, index, x, velocity, onReach }: { photo: (typeof photos)[number]; index: number; x: MotionValue<number>; velocity: MotionValue<number>; onReach: (index: number) => void }) {
   const [flipped, setFlipped] = useState(false);
   const still = useReducedMotion();
-  const push = useTransform(velocity, [-1800, 1800], [16, -16]);
+  const push = useTransform(velocity, [-1800, 1800], [-16, 16]);
   const swing = useSpring(push, { stiffness: 90 + (index % 3) * 25, damping: 5 });
   const rotate = useTransform(swing, (angle) => photo.tilt + (still ? 0 : angle));
+  // The print passing the middle comes forward.
+  const scale = useTransform(x, [-(index + 1) * STEP, -index * STEP, -(index - 1) * STEP], [0.9, 1.06, 0.9]);
   const face = "absolute inset-0 bg-white p-2 shadow-xl ring-1 shadow-black/20 ring-black/5 [backface-visibility:hidden]";
 
   return (
-    <li className="relative h-92 w-60 shrink-0 snap-center">
+    <li onFocus={(e) => e.target.matches(":focus-visible") && onReach(index)} className="relative h-92 w-60 shrink-0">
       <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" className="absolute top-0 left-0 h-10 w-full">
         <path d="M0 6Q50 42 100 6" fill="none" className="stroke-amber-900/60" strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
-      <motion.div style={{ rotate }} className="absolute top-6 left-5 h-76 w-50 origin-top">
+      <motion.div style={{ rotate, scale }} className="absolute top-6 left-5 h-76 w-50 origin-top">
         <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-9 w-3.5 -translate-x-1/2 rounded-sm bg-linear-to-r from-amber-700 via-amber-500 to-amber-800 shadow-md">
           <span className="absolute top-4 -left-0.5 h-1 w-4.5 rounded-full bg-neutral-400" />
         </span>
@@ -52,30 +57,41 @@ function Print({ photo, index, velocity }: { photo: (typeof photos)[number]; ind
 }
 
 export function About() {
-  const line = useRef<HTMLUListElement>(null);
-  const { scrollX } = useScroll({ container: line });
-  const velocity = useVelocity(scrollX);
-  const move = (direction: number) => {
-    tick();
-    line.current?.scrollBy({ left: direction * 240, behavior: "smooth" });
+  const track = useRef<HTMLDivElement>(null);
+  const distance = (photos.length - 1) * STEP;
+  // Vertical scrolling drives the line sideways while the section is pinned.
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
+  const velocity = useVelocity(x);
+  const [active, setActive] = useState(0);
+  useMotionValueEvent(scrollYProgress, "change", (p) => setActive(Math.round(p * (photos.length - 1))));
+
+  const reach = (index: number) => {
+    const top = (track.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
+    window.scrollTo({ top: top + index * STEP, behavior: "smooth" });
   };
-  const arrow = "size-11 rounded-full border border-neutral-200 text-[18px] active:scale-90";
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="about" aria-label="About me" className="py-16 text-center">
-        <div className="px-5">
-          <SectionHeading {...aboutSection} />
-          <p className="text-[13px] text-neutral-500">Swipe the line to swing the photos. Tap one to read its back.</p>
-        </div>
-        <ul ref={line} className="mx-auto mt-6 flex max-w-240 snap-x snap-mandatory overflow-x-auto px-[calc(50%-7.5rem)] pt-3 pb-4 [scrollbar-width:none]">
-          {photos.map((photo, i) => (
-            <Print key={photo.label} photo={photo} index={i} velocity={velocity} />
-          ))}
-        </ul>
-        <div className="flex justify-center gap-3">
-          <Button aria-label="Previous photo" onClick={() => move(-1)} className={arrow}>←</Button>
-          <Button aria-label="Next photo" onClick={() => move(1)} className={arrow}>→</Button>
+      <section id="about" aria-label="About me" className="text-center">
+        <div ref={track} style={{ height: `calc(100svh + ${distance}px)` }}>
+          <div className="sticky top-0 flex h-svh flex-col justify-center overflow-x-clip">
+            <div className="px-5">
+              <SectionHeading {...aboutSection} />
+              <p className="text-[13px] text-neutral-500">Keep scrolling to move the line. Tap a photo to read its back.</p>
+            </div>
+            <div className="mx-auto mt-6 w-full max-w-240 pt-3">
+              <motion.ul style={{ x }} className="flex px-[calc(50%-7.5rem)]">
+                {photos.map((photo, i) => (
+                  <Print key={photo.label} photo={photo} index={i} x={x} velocity={velocity} onReach={reach} />
+                ))}
+              </motion.ul>
+            </div>
+            <div aria-hidden="true" className="mx-auto mt-6 h-1 w-40 overflow-hidden rounded-full bg-neutral-200">
+              <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left bg-black" />
+            </div>
+            <p className="mt-2 text-[12px] text-neutral-500 tabular-nums">{active + 1} of {photos.length}</p>
+          </div>
         </div>
       </section>
     </MotionConfig>

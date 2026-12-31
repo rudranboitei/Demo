@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { MotionConfig } from "motion/react";
-import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { books, shelfSection, type Book } from "@/data/books";
 import { useElementWidth } from "@/hooks/use-element-width";
@@ -40,7 +39,6 @@ export function Bookshelf() {
     tick();
     setOpen(next);
   };
-  const arrow = "size-11 rounded-full border border-neutral-200 text-[18px] active:scale-90";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -65,9 +63,7 @@ export function Bookshelf() {
           <BookInfo book={book} />
         </div>
         <div className="mt-4 flex items-center justify-center gap-3">
-          <Button aria-label={labels.previous} onClick={() => select(index - 1)} className={arrow}>←</Button>
           <BookDialog book={book} open={open} onOpenChange={changeOpen} />
-          <Button aria-label={labels.next} onClick={() => select(index + 1)} className={arrow}>→</Button>
         </div>
       </section>
     </MotionConfig>

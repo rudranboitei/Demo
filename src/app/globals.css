@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+/* Headings write themselves in as they scroll into view. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .write-in {
+      animation: write-in linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 30%;
+    }
+  }
+}
+@keyframes write-in {
+  from { clip-path: inset(-50% 100% -50% -10%); }
+  to { clip-path: inset(-50% -10% -50% -10%); }
+}
