@@ -1,98 +1,108 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, animate, motion, useInView, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, MotionConfig, motion, useInView } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { experienceSection, roles } from "@/data/experience";
 import { tick } from "@/hooks/tick";
 
-/** Counts up the first time it is seen. */
-function Count({ to }: { to: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const seen = useInView(ref, { once: true });
-  const still = useReducedMotion();
-  useEffect(() => {
-    if (!seen || still) return;
-    const run = animate(0, to, { duration: 1.1, ease: "easeOut", onUpdate: (v) => ref.current && (ref.current.textContent = String(Math.round(v))) });
-    return () => run.stop();
-  }, [seen, still, to]);
-  return <span ref={ref}>{to}</span>;
-}
+/** Months since November 2025, counting both ends. */
+const running = () => (new Date().getFullYear() - 2025) * 12 + new Date().getMonth() - 9;
+const subscribe = () => () => {};
+const duration = (months: number) => [months >= 12 && `${Math.floor(months / 12)} yr`, months % 12 && `${months % 12} mo`].filter(Boolean).join(" ");
+const torn = `polygon(0 0,100% 0,${Array.from({ length: 29 }, (_, i) => `${100 - (i * 100) / 28}% ${i % 2 ? "100%" : "calc(100% - 9px)"}`).join(",")})`;
+const rule = "mt-4 border-t border-dashed border-neutral-300 pt-4";
 
 export function Experience() {
-  const rail = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: rail, offset: ["start 75%", "end 60%"] });
-  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
-  const [open, setOpen] = useState(roles[0].company);
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true, amount: 0.15 });
+  const now = useSyncExternalStore(subscribe, running, () => 14);
+  const [current, setCurrent] = useState(0);
+  const role = roles[current];
+  const months = [now, 36];
 
   return (
     <MotionConfig reducedMotion="user">
       <section id="experience" aria-label="Experience" className="px-5 py-16 text-center">
-        <SectionHeading {...experienceSection} />
-        <ol ref={rail} className="relative mx-auto mt-8 max-w-160 space-y-6 pl-7 text-left">
-          <span aria-hidden="true" className="absolute top-2 bottom-2 left-1.5 w-0.5 bg-neutral-200" />
-          <motion.span aria-hidden="true" style={{ scaleY: fill }} className="absolute top-2 bottom-2 left-1.5 w-0.5 origin-top bg-black" />
+        <SectionHeading {...experienceSection} hint="Each key is as wide as the time I spent there. Tap one to print it." />
+        <div ref={ref} className="mx-auto max-w-100">
+          {/* Oldest on the left. */}
+          <div className="flex gap-1.5">
+            {[1, 0].map((i) => (
+              <Button
+                key={i}
+                aria-pressed={current === i}
+                onClick={() => {
+                  tick();
+                  setCurrent(i);
+                }}
+                style={{ flexGrow: months[i] }}
+                className={cn("h-11 min-w-28 basis-0 rounded-xl border-b-4 border-black/20 text-[12px] font-medium text-white transition-all active:translate-y-1 active:border-b-0", roles[i].mark, current !== i && "opacity-45 hover:opacity-75")}
+              >
+                {i ? "Typof" : "Self-employed"}
+              </Button>
+            ))}
+          </div>
 
-          {roles.map((role) => {
-            const on = open === role.company;
-            return (
-              <li key={role.company} className="relative">
-                <motion.span aria-hidden="true" initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} className={cn("absolute top-7 -left-7 size-3.5 rounded-full ring-4 ring-white", role.mark)} />
-                <div className={cn("rounded-3xl border border-neutral-200 p-5 transition-shadow duration-300", on && "shadow-xl shadow-black/10")}>
-                  <Button
-                    aria-expanded={on}
-                    onClick={() => {
-                      tick();
-                      setOpen(on ? "" : role.company);
-                    }}
-                    className="flex w-full items-start justify-between gap-3 text-left"
-                  >
-                    <span>
-                      <span className="block text-[21px] font-medium tracking-[-0.02em]">{role.company}</span>
-                      <span className="block text-[14px]">{role.title}</span>
-                      <span className="mt-1 block text-[12px] text-neutral-500">{role.period}, {role.place}</span>
-                    </span>
-                    <motion.span aria-hidden="true" animate={{ rotate: on ? 45 : 0 }} className="grid size-8 shrink-0 place-items-center rounded-full bg-neutral-100 text-[18px]">+</motion.span>
-                  </Button>
+          {/* Printer */}
+          <div className="relative z-10 mt-5 flex h-16 items-center justify-between rounded-3xl bg-linear-to-b from-neutral-800 to-black px-5 shadow-xl shadow-black/30">
+            <motion.span key={current} animate={{ opacity: [1, 0.2, 1, 0.2, 1] }} transition={{ duration: 0.9 }} className={cn("size-2.5 rounded-full", role.mark)} />
+            <span className="h-1.5 w-3/4 rounded-full bg-neutral-600 shadow-inner" />
+            <span className="size-2.5 rounded-full bg-neutral-700" />
+          </div>
 
-                  <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-neutral-200 pt-4">
+          <div aria-live="polite" className="-mt-5 min-h-170 overflow-hidden px-4 pb-4 drop-shadow-xl sm:px-8">
+            <AnimatePresence mode="wait">
+              {seen && (
+                <motion.div
+                  key={role.company}
+                  initial={{ y: "-100%" }}
+                  animate={{ y: 0, transition: { duration: 1.2, ease: (t: number) => Math.ceil(t * 20) / 20 } }}
+                  exit={{ y: 60, rotate: 6, opacity: 0, transition: { duration: 0.25 } }}
+                  style={{ clipPath: torn }}
+                  className="bg-neutral-50 px-5 pt-9 pb-9 text-left text-[13px]"
+                >
+                  <h3 className="text-center text-[22px] font-medium tracking-[-0.02em]">{role.company}</h3>
+                  <p className="mt-1 text-center">{role.title}</p>
+                  <p className="text-center text-[12px] text-neutral-500">{role.period}, {role.place}</p>
+
+                  <dl className={cn(rule, "space-y-2")}>
                     {role.stats.map((stat) => (
-                      <div key={stat.label} className="flex flex-col">
-                        <dt className="order-2 text-[12px] leading-snug text-neutral-500">{stat.label}</dt>
-                        <dd className="text-[26px] font-medium tracking-[-0.03em] tabular-nums">
+                      <div key={stat.label} className="flex items-end gap-2">
+                        <dt>{stat.label}</dt>
+                        <span aria-hidden="true" className="min-w-4 flex-1 border-b-2 border-dotted border-neutral-300" />
+                        <dd className="font-medium whitespace-nowrap tabular-nums">
                           {"before" in stat && stat.before}
-                          <Count to={stat.to} />
+                          {stat.to}
                           {stat.after}
                         </dd>
                       </div>
                     ))}
                   </dl>
 
-                  <AnimatePresence initial={false}>
-                    {on && (
-                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: "easeInOut" }} className="overflow-hidden">
-                        <ul className="mt-4 list-disc space-y-2 pl-4 text-[14px] leading-relaxed marker:text-neutral-400">
-                          {role.points.map((point) => (
-                            <li key={point}>{point}</li>
-                          ))}
-                        </ul>
-                        <ul aria-label="Tools" className="mt-4 flex flex-wrap gap-1.5">
-                          {role.stack.map((tool, i) => (
-                            <motion.li key={tool} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.04 }} className="rounded-full bg-neutral-100 px-2.5 py-1 text-[12px]">
-                              {tool}
-                            </motion.li>
-                          ))}
-                        </ul>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+                  <ul className={cn(rule, "list-disc space-y-1.5 pl-4 leading-relaxed text-neutral-600")}>
+                    {role.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-[12px] text-neutral-500">{role.stack.join(", ")}</p>
+
+                  <p className={cn(rule, "flex justify-between text-[18px] font-medium")}>
+                    <span>Time here</span>
+                    <span>{duration(months[current])}</span>
+                  </p>
+                  <div aria-hidden="true" className="mt-4 flex h-9 justify-center gap-[2px]">
+                    {Array.from({ length: 40 }, (_, i) => (
+                      <span key={i} className="bg-black" style={{ width: 1 + (role.company.charCodeAt(i % role.company.length) % 3) }} />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </section>
     </MotionConfig>
   );
