@@ -1,6 +1,6 @@
-# Hero, About, Experience, Projects, Bookshelf, Good words, Hire me and Footer
+# Hero, Projects, About, Experience, Bookshelf, Hire me and Footer
 
-Next.js 16 · Base UI · Tailwind CSS v4 · Motion
+Next.js 16 · Base UI · Tailwind CSS v4 · Motion · Lenis
 
 ```bash
 npm install
@@ -19,8 +19,10 @@ npm run dev
 | `scripts/make-voice.py` | Regenerates the voice clip (voice: Kokoro `am_michael`, Apache-2.0) |
 | `src/data/projects.ts` | All four projects: text, links, folder art |
 | `src/components/projects` | Folders and the opened project panel |
-| `src/components/ui` | Reusable Button, ButtonLink, AnimatedDialog, Avatar, Icon |
+| `src/components/ui` | Reusable Button, ButtonLink, AnimatedDialog, Avatar, Icon, SmoothScroll |
+| `src/components/story` | Chapter lines that draw in and light up as you scroll |
 | `src/components/hero` | The hero and its three dialogs |
-| `src/hooks` | Media query, OS detection, tap sound |
+| `src/components/footer` | Footer with falling cats and live clock |
+| `src/hooks` | Media query, OS detection, tap sound, cat physics |
 
-`globals.css` holds only `@import "tailwindcss"`.
+`globals.css` holds Tailwind plus the heading write-in and selection styles.

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLenis } from "lenis/react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { MotionConfig, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, type MotionValue } from "motion/react";
@@ -60,22 +61,29 @@ export function About() {
   const track = useRef<HTMLDivElement>(null);
   const distance = (photos.length - 1) * STEP;
   // Vertical scrolling drives the line sideways while the section is pinned.
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const pin = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  const scrollYProgress = useTransform(scrollY, () => {
+    if (!track.current || !pin.current) return 0;
+    const travelled = parseFloat(getComputedStyle(pin.current).top) - track.current.getBoundingClientRect().top;
+    return Math.min(1, Math.max(0, travelled / distance));
+  });
   const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
   const velocity = useVelocity(x);
   const [active, setActive] = useState(0);
   useMotionValueEvent(scrollYProgress, "change", (p) => setActive(Math.round(p * (photos.length - 1))));
 
+  const lenis = useLenis();
   const reach = (index: number) => {
     const top = (track.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
-    window.scrollTo({ top: top + index * STEP, behavior: "smooth" });
+    lenis?.scrollTo(top - parseFloat(getComputedStyle(pin.current!).top) + index * STEP);
   };
 
   return (
     <MotionConfig reducedMotion="user">
       <section id="about" aria-label="About me" className="text-center">
-        <div ref={track} style={{ height: `calc(100svh + ${distance}px)` }}>
-          <div className="sticky top-0 flex h-svh flex-col justify-center overflow-x-clip">
+        <div ref={track} style={{ height: `calc(36rem + ${distance}px)` }}>
+          <div ref={pin} className="sticky top-[max(0px,calc(50svh-18rem))] flex h-144 flex-col justify-center overflow-x-clip">
             <div className="px-5">
               <SectionHeading {...aboutSection} />
               <p className="text-[13px] text-neutral-500">Keep scrolling to move the line. Tap a photo to read its back.</p>

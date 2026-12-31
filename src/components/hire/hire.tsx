@@ -29,7 +29,7 @@ export function Hire() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="hire" aria-label="Hire me" className="px-4 py-16">
+      <section id="hire" aria-label="Hire me" className="px-4 py-8">
         <div ref={ref} className="mx-auto grid w-full max-w-136 justify-items-center gap-5.5">
           <Equalizer tracks={voice.bars} active={active} frame={frame} />
           <p className="min-h-[3em] max-w-[22ch] text-center text-[20px] leading-normal">

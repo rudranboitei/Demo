@@ -42,7 +42,7 @@ export function Bookshelf() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="shelf" aria-label="Bookshelf" className="px-4 py-16 text-center">
+      <section id="shelf" aria-label="Bookshelf" className="px-4 py-8 text-center">
         <SectionHeading {...shelfSection} />
 
         <div ref={ref} className="mx-auto w-full max-w-180">

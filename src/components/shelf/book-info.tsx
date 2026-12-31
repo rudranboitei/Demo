@@ -7,7 +7,7 @@ import { odia } from "@/fonts";
 
 export function BookInfo({ book }: { book: Book }) {
   return (
-    <div aria-live="polite" className="mx-auto min-h-34 max-w-120">
+    <div aria-live="polite" className="mx-auto min-h-24 max-w-120">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={book.title}

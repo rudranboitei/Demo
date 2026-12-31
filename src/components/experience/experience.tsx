@@ -25,9 +25,10 @@ export function Experience() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="experience" aria-label="Experience" className="px-5 py-16 text-center">
-        <SectionHeading {...experienceSection} hint="Each key is as wide as the time I spent there. Tap one to print it." />
-        <div ref={ref} className="mx-auto max-w-100">
+      <section id="experience" aria-label="Experience" className="px-5 py-8 text-center">
+        <div ref={ref} className="mx-auto grid max-w-100 md:max-w-220 md:grid-cols-2 md:items-start md:gap-12">
+          <div className="md:sticky md:top-24">
+          <SectionHeading {...experienceSection} hint="Each key is as wide as the time I spent there. Tap one to print it." />
           {/* Oldest on the left. */}
           <div className="flex gap-1.5">
             {[1, 0].map((i) => (
@@ -46,15 +47,18 @@ export function Experience() {
             ))}
           </div>
 
+          </div>
+
+          <div>
           {/* Printer */}
-          <div className="relative z-10 mt-5 flex h-16 items-center justify-between rounded-3xl bg-linear-to-b from-neutral-800 to-black px-5 shadow-xl shadow-black/30">
+          <div className="relative z-10 mt-5 md:mt-0 flex h-16 items-center justify-between rounded-3xl bg-linear-to-b from-neutral-800 to-black px-5 shadow-xl shadow-black/30">
             <motion.span key={current} animate={{ opacity: [1, 0.2, 1, 0.2, 1] }} transition={{ duration: 0.9 }} className={cn("size-2.5 rounded-full", role.mark)} />
             <span className="h-1.5 w-3/4 rounded-full bg-neutral-600 shadow-inner" />
             <span className="size-2.5 rounded-full bg-neutral-700" />
           </div>
 
-          <div aria-live="polite" className="-mt-5 min-h-170 overflow-hidden px-4 pb-4 drop-shadow-xl sm:px-8">
-            <AnimatePresence mode="wait">
+          <div aria-live="polite" className={cn("relative -mt-5 overflow-hidden px-4 pb-4 drop-shadow-xl sm:px-8", !seen && "min-h-96")}>
+            <AnimatePresence mode="popLayout">
               {seen && (
                 <motion.div
                   key={role.company}
@@ -101,6 +105,7 @@ export function Experience() {
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
           </div>
         </div>
       </section>

@@ -25,7 +25,7 @@ export function Testimonials() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section aria-label="Testimonials" className="px-5 py-16 text-center">
+      <section aria-label="Testimonials" className="px-5 py-8 text-center">
         <SectionHeading {...testimonialsSection} />
         <div ref={stack}>
           <Button
