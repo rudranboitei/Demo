@@ -1,13 +1,30 @@
-import type { IconName } from "@/components/ui/icon";
+import desk from "@/assets/images/about/desk.webp";
+import nandan from "@/assets/images/about/nandan.webp";
+import sunset from "@/assets/images/about/sunset.webp";
+import hills from "@/assets/images/about/hills.webp";
+import dam from "@/assets/images/about/dam.webp";
+import museum from "@/assets/images/about/museum.webp";
+import jump from "@/assets/images/about/jump.webp";
 
-export const aboutSection = { accent: "A", title: "bout me", hint: "My passport. Tap it to turn the page." };
+export const aboutSection = { accent: "A", title: "bout me", hint: "The person behind the commits." };
 
-type Page = { tab: string; icon: IconName; ink: string; seal: string; title: string; text: string };
-
-export const pages: Page[] = [
-  { tab: "Home", icon: "pin", ink: "text-orange-600", seal: "ODISHA • WHERE I’M FROM •", title: "I’m from Odisha", text: "OdiaIcons and OdiaUI carry home into my work." },
-  { tab: "Study", icon: "cap", ink: "text-indigo-600", seal: "GIFT • BHUBANESWAR • MCA •", title: "MCA at GIFT", text: "I did my MCA at GIFT, Bhubaneswar." },
-  { tab: "Now", icon: "briefcase", ink: "text-red-600", seal: "BANGALORE • INDIA • NOW •", title: "Now in Bangalore", text: "3+ years designing and building fast, human websites." },
-  { tab: "Icons", icon: "layers", ink: "text-green-700", seal: "ODIAICONS • 415 ICONS •", title: "415 icons", text: "OdiaIcons has passed 700 downloads." },
-  { tab: "App", icon: "heart", ink: "text-amber-700", seal: "GRABIT2ME • PWA • WEEKLY •", title: "Grabit2Me", text: "A progressive web app with 100+ weekly users." },
+export const photos = [
+  { src: desk, caption: "My desk, where the work happens", tilt: -3 },
+  { src: nandan, caption: "At Nandankanan, Odisha", tilt: 4 },
+  { src: sunset, caption: "Golden hour by the fields", tilt: -5 },
+  { src: hills, caption: "Up in the hills", tilt: 3 },
+  { src: dam, caption: "Grey skies, full reservoir", tilt: -2 },
+  { src: museum, caption: "Me and a very quiet pilot", tilt: 5 },
+  { src: jump, caption: "Not everything is serious", tilt: -4 },
 ];
+
+export const intro = [
+  "I’m Rudra, a frontend engineer from Odisha, now in Bangalore. For 3+ years I’ve built production web apps with React, Next.js and TypeScript, including AI-powered e-commerce tools that online businesses use.",
+  "These days I work for myself: client apps, my own products, and open source inspired by Odia culture.",
+];
+
+export const facts = [
+  { icon: "cap", label: "MCA, GIFT Bhubaneswar", note: "2021 – 2023" },
+  { icon: "layers", label: "OdiaIcons and OdiaUI", note: "Icons and components with Odia roots" },
+  { icon: "download", label: "Grabit2Me", note: "A media downloader PWA, 100+ weekly users" },
+] as const;

@@ -10,7 +10,8 @@ npm run dev
 | Where | What |
 | --- | --- |
 | `src/data/hero.ts` | Hero text, links, resume rows, popup content |
-| `src/data/about.ts` | About passport pages: tabs, seals, titles, notes |
+| `src/data/about.ts` | About photos, intro and quick facts |
+| `src/data/experience.ts` | Roles, stats, bullet points and tools |
 | `src/data/footer.ts` | Footer contact, projects, socials and cat coats |
 | `src/data/books.ts` | Books: titles, notes, covers, colours, sizes |
 | `src/data/testimonials.ts` | The three testimonial cards (placeholders) |
