@@ -1,27 +1,28 @@
+import { links, profile } from "./hero";
+import { projects as portfolioProjects } from "./projects";
+
 export const footer = {
-  name: "Rudra Narayan Boitei",
-  about: "Frontend engineer who builds AI products. Based in Bangalore, from Jajpur, Odisha.",
-  email: "rudranboitei@gmail.com",
+  name: profile.name,
+  about: "Product Designer & React Developer in Bangalore, building fast, human websites with React, Next.js and TypeScript.",
+  email: profile.email,
   timeZone: "Asia/Kolkata",
   /** The big signature: the first letter uses the decorative font. */
   wordmark: { initial: "R", rest: "udra" },
   dropAgain: "Drop the cats again",
   toTop: "Back to top ↑",
   projectsTitle: "Projects",
-  projects: [
-    { name: "OdiaUI", about: "Copy-paste React components with an Odia touch", href: "https://odiaui.xyz" },
-    { name: "OdiaIcons", about: "React icons of temples, boats, dance and festivals", href: "https://icons.odiaui.xyz" },
-    { name: "Grabit2Me", about: "Paste a link, save the video or image", href: "https://grabit2me.rudranboitei.com" },
-    { name: "Mate Pachara", about: "A daily Odisha quiz, district against district", href: "https://matepachara.fun" },
-  ],
+  projects: portfolioProjects.map((project) => ({
+    name: project.name,
+    about: project.caption,
+    href: project.url,
+  })),
   socialsTitle: "Find me",
   socials: [
-    { name: "X", href: "https://x.com/rudranboitei" },
-    { name: "GitHub", href: "https://github.com/rudranboitei" },
-    { name: "LinkedIn", href: "https://www.linkedin.com/in/rudranboitei" },
-    { name: "Instagram", href: "https://instagram.com/rudranboitei" },
-    { name: "Website", href: "https://rudranboitei.com" },
-    { name: "Résumé", href: "https://rudranboitei.com/resume.pdf" },
+    { name: "X", href: links.x },
+    { name: "GitHub", href: links.github },
+    { name: "LinkedIn", href: links.linkedin },
+    { name: "Instagram", href: links.instagram },
+    { name: "Résumé", href: links.resume },
   ],
 };
 
