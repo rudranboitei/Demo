@@ -8,3 +8,10 @@ export const inter = localFont({
 });
 
 export const geraldine = localFont({ src: "./assets/fonts/geraldine.woff2" });
+
+export const odia = localFont({
+  src: [
+    { path: "./assets/fonts/noto-sans-oriya-oriya-500-normal.woff2", weight: "500" },
+    { path: "./assets/fonts/noto-sans-oriya-oriya-700-normal.woff2", weight: "700" },
+  ],
+});
